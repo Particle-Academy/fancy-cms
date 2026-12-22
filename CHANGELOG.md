@@ -15,6 +15,8 @@ upgrading.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-22
+
 **Upgrade with `@particle-academy/fancy-cms-ui` at its matching release.** Both
 now know the `echart` node and render kit islands' text fallbacks.
 
