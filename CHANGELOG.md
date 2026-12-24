@@ -15,6 +15,8 @@ upgrading.
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-23
+
 ### Fixed
 
 - **A radius on an image node now rounds the picture.** The radius was written
