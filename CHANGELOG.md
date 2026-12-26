@@ -15,6 +15,19 @@ upgrading.
 
 ## [Unreleased]
 
+### Changed
+
+- **The base stylesheet's last fixed colours can be overridden.** Callout
+  borders and backgrounds, the divider line, the code block's background and
+  text, and the primary button's text are now `var(--cms-page_<name>, <colour>)`,
+  each falling back to the colour it had. The names are listed in `AGENTS.md`;
+  set them in the host's own CSS. A document's theme cannot set them, because
+  theme keys never keep an underscore. The emitted CSS text changes, but no
+  colour does until you set a variable. **What to do:** upgrade together with
+  `@particle-academy/fancy-cms-ui` at its matching release, because both must emit the same CSS. An
+  app that compares stored CSS byte for byte sees a difference once;
+  regenerate the stored copy.
+
 ## [0.10.1] - 2026-12-23
 
 ### Fixed

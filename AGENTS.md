@@ -64,6 +64,24 @@ resolvers, pre-publish checks) and [fonts](agent-guide/fonts.md).
 - `IslandCatalogue::builtin()->register(...)->merge(...)` — the component types a
   host renders.
 
+## Page-style variables
+
+Colours of the base stylesheet that a host may override, in its own CSS (for
+example `:root { --cms-page_rule: #cbd5e1; }`). Unset, each paints its default.
+
+| Variable | Paints | Default |
+| --- | --- | --- |
+| `--cms-page_button-text` | primary button text | `#ffffff` |
+| `--cms-page_callout-info`, `--cms-page_callout-info-bg` | info callout: left border, background | `#3b82f6`, `#3b82f614` |
+| `--cms-page_callout-success`, `--cms-page_callout-success-bg` | success callout | `#10b981`, `#10b98114` |
+| `--cms-page_callout-warning`, `--cms-page_callout-warning-bg` | warning callout | `#f59e0b`, `#f59e0b14` |
+| `--cms-page_callout-danger`, `--cms-page_callout-danger-bg` | danger callout | `#ef4444`, `#ef444414` |
+| `--cms-page_code-bg`, `--cms-page_code-text` | code block background, text | `#0b1220`, `#e2e8f0` |
+| `--cms-page_rule` | divider line | `#e2e8f0` |
+
+The underscore is deliberate: a document's theme cannot produce one, so these
+are the host's to set and never a document's.
+
 ## Traps
 
 - **Actor comes from the host.** Each op's `agent` / `human` actor is

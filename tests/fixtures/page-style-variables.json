@@ -1,0 +1,101 @@
+{
+  "about": "Page-style variables of the base stylesheet. Byte-identical in fancy-cms and fancy-cms-ui; both suites read it. literalBaseCssSha256 is the base stylesheet as it was when these colours were bare literals.",
+  "literalBaseCssSha256": "c72915368bc86b12ff7f633cd46874db1ec4f16a80c182953b9fafbf8cac153a",
+  "variables": [
+    {
+      "name": "--cms-page_button-text",
+      "fallback": "#ffffff",
+      "selector": ":where([data-cms-button=\"primary\"])",
+      "property": "color"
+    },
+    {
+      "name": "--cms-page_callout-info",
+      "fallback": "#3b82f6",
+      "selector": ":where([data-cms-callout])",
+      "property": "border-left"
+    },
+    {
+      "name": "--cms-page_callout-info-bg",
+      "fallback": "#3b82f614",
+      "selector": ":where([data-cms-callout])",
+      "property": "background"
+    },
+    {
+      "name": "--cms-page_callout-success",
+      "fallback": "#10b981",
+      "selector": ":where([data-cms-callout=\"success\"])",
+      "property": "border-left-color"
+    },
+    {
+      "name": "--cms-page_callout-success-bg",
+      "fallback": "#10b98114",
+      "selector": ":where([data-cms-callout=\"success\"])",
+      "property": "background"
+    },
+    {
+      "name": "--cms-page_callout-warning",
+      "fallback": "#f59e0b",
+      "selector": ":where([data-cms-callout=\"warning\"])",
+      "property": "border-left-color"
+    },
+    {
+      "name": "--cms-page_callout-warning-bg",
+      "fallback": "#f59e0b14",
+      "selector": ":where([data-cms-callout=\"warning\"])",
+      "property": "background"
+    },
+    {
+      "name": "--cms-page_callout-danger",
+      "fallback": "#ef4444",
+      "selector": ":where([data-cms-callout=\"danger\"])",
+      "property": "border-left-color"
+    },
+    {
+      "name": "--cms-page_callout-danger-bg",
+      "fallback": "#ef444414",
+      "selector": ":where([data-cms-callout=\"danger\"])",
+      "property": "background"
+    },
+    {
+      "name": "--cms-page_code-bg",
+      "fallback": "#0b1220",
+      "selector": ":where([data-cms] > pre)",
+      "property": "background"
+    },
+    {
+      "name": "--cms-page_code-text",
+      "fallback": "#e2e8f0",
+      "selector": ":where([data-cms] > pre)",
+      "property": "color"
+    },
+    {
+      "name": "--cms-page_rule",
+      "fallback": "#e2e8f0",
+      "selector": ":where([data-cms] > hr)",
+      "property": "border-top"
+    }
+  ],
+  "collidingTheme": {
+    "callout": {
+      "info": "red",
+      "info-bg": "red"
+    },
+    "code": {
+      "bg": "red",
+      "text": "red"
+    },
+    "rule": "red",
+    "button": {
+      "text": "red"
+    },
+    "page": {
+      "rule": "red",
+      "_rule": "red"
+    },
+    "page_rule": "red",
+    "page_callout-info": "red",
+    "PAGE_": {
+      "code-bg": "red"
+    }
+  }
+}

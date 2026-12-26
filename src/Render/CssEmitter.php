@@ -10,7 +10,13 @@ use stdClass;
 /** Pure PHP twin of fancy-cms-ui/src/render/css.ts; canonical parity is the gate. */
 final class CssEmitter
 {
-    /** Fixed first-party UI 0.9 preamble; LF bytes are platform-independent. */
+    /**
+     * Fixed first-party UI 0.9 preamble; LF bytes are platform-independent.
+     *
+     * Its fixed colours are `--cms-page_<name>` variables a host may set. A theme
+     * key is reduced to `[a-z0-9-]` (see themeDecls), so the underscore keeps any
+     * document's theme from setting one: `--cms-rule` would be a theme's `rule`.
+     */
     public const BASE_CSS = "/* fancy-cms base */\n\n".
         ":where([data-cms]) {\n  box-sizing: border-box;\n}\n\n".
         ":where(h1, h2, h3, h4, h5, h6, p, ul, ol)[data-cms] {\n  margin: 0;\n}\n\n".
@@ -28,15 +34,15 @@ final class CssEmitter
         ":where([data-cms] > img[data-cms-fit=\"none\"]) {\n  object-fit: none;\n}\n\n".
         ":where([data-cms] > img[data-cms-fit=\"scale-down\"]) {\n  object-fit: scale-down;\n}\n\n".
         ":where([data-cms-button]) {\n  align-items: center;\n  border: 1px solid var(--cms-color-primary, #7c3aed);\n  border-radius: 8px;\n  cursor: pointer;\n  display: inline-flex;\n  font-weight: 600;\n  gap: 6px;\n  justify-content: center;\n  line-height: 1.2;\n  padding: 10px 18px;\n  text-decoration: none;\n}\n\n".
-        ":where([data-cms-button=\"primary\"]) {\n  background: var(--cms-color-primary, #7c3aed);\n  color: #ffffff;\n}\n\n".
+        ":where([data-cms-button=\"primary\"]) {\n  background: var(--cms-color-primary, #7c3aed);\n  color: var(--cms-page_button-text, #ffffff);\n}\n\n".
         ":where([data-cms-button=\"outline\"]) {\n  background: transparent;\n  color: var(--cms-color-primary, #7c3aed);\n}\n\n".
         ":where([data-cms-button=\"ghost\"]) {\n  background: transparent;\n  border-color: currentColor;\n  color: inherit;\n}\n\n".
-        ":where([data-cms-callout]) {\n  background: #3b82f614;\n  border-left: 3px solid #3b82f6;\n  border-radius: 10px;\n  padding: 12px 14px;\n}\n\n".
-        ":where([data-cms-callout=\"success\"]) {\n  background: #10b98114;\n  border-left-color: #10b981;\n}\n\n".
-        ":where([data-cms-callout=\"warning\"]) {\n  background: #f59e0b14;\n  border-left-color: #f59e0b;\n}\n\n".
-        ":where([data-cms-callout=\"danger\"]) {\n  background: #ef444414;\n  border-left-color: #ef4444;\n}\n\n".
-        ":where([data-cms] > hr) {\n  border: none;\n  border-top: 1px solid #e2e8f0;\n  margin: 0;\n}\n\n".
-        ":where([data-cms] > pre) {\n  background: #0b1220;\n  border-radius: 10px;\n  color: #e2e8f0;\n  font-family: ui-monospace, monospace;\n  font-size: 13px;\n  margin: 0;\n  overflow-x: auto;\n  padding: 12px 14px;\n}";
+        ":where([data-cms-callout]) {\n  background: var(--cms-page_callout-info-bg, #3b82f614);\n  border-left: 3px solid var(--cms-page_callout-info, #3b82f6);\n  border-radius: 10px;\n  padding: 12px 14px;\n}\n\n".
+        ":where([data-cms-callout=\"success\"]) {\n  background: var(--cms-page_callout-success-bg, #10b98114);\n  border-left-color: var(--cms-page_callout-success, #10b981);\n}\n\n".
+        ":where([data-cms-callout=\"warning\"]) {\n  background: var(--cms-page_callout-warning-bg, #f59e0b14);\n  border-left-color: var(--cms-page_callout-warning, #f59e0b);\n}\n\n".
+        ":where([data-cms-callout=\"danger\"]) {\n  background: var(--cms-page_callout-danger-bg, #ef444414);\n  border-left-color: var(--cms-page_callout-danger, #ef4444);\n}\n\n".
+        ":where([data-cms] > hr) {\n  border: none;\n  border-top: 1px solid var(--cms-page_rule, #e2e8f0);\n  margin: 0;\n}\n\n".
+        ":where([data-cms] > pre) {\n  background: var(--cms-page_code-bg, #0b1220);\n  border-radius: 10px;\n  color: var(--cms-page_code-text, #e2e8f0);\n  font-family: ui-monospace, monospace;\n  font-size: 13px;\n  margin: 0;\n  overflow-x: auto;\n  padding: 12px 14px;\n}";
 
     private const BREAKPOINTS = ['base' => 0, 'md' => 768, 'lg' => 1024];
 
