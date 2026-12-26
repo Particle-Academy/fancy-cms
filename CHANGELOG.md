@@ -15,6 +15,8 @@ upgrading.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-26
+
 ### Changed
 
 - **The base stylesheet's last fixed colours can be overridden.** Callout
