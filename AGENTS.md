@@ -164,6 +164,13 @@ are the host's to set and never a document's.
   or compare-and-swap across load, apply, save.
 - **An unknown cursor raises `unknown_revision`**, never an empty feed. After a
   conflict, read and respect the human-attributed events.
+- **An `echart` option is checked** by `EchartOption::errors()`, which
+  `PageDoc::validate()` calls. In `dataset.source`, the keys of a row object, and
+  of a keyed-columns object, are column names and may be any word except
+  `__proto__`, `constructor` and `prototype`. Values are still checked, and an
+  object inside a row, a `transform` and `series[].data` keep every rule. Bound
+  data is checked in the browser, which marks a refused figure with
+  `data-cms-echart-refused`; the server's HTML never carries that attribute.
 - **Image assets never fall back to `props.src`.** The resolver is a closed
   synchronous lookup: never fetch a model's URL or pass an unknown handle
   through as a URL.

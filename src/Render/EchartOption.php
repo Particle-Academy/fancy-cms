@@ -13,7 +13,8 @@ namespace FancyCms\Render;
  * HTML, rich text, extra CSS, image URLs, links. None of it may pass:
  *
  * - only the top-level keys in TOP_LEVEL, and only the series types in SERIES;
- * - no key in DENIED, at any depth;
+ * - no key in DENIED, at any depth, except a column name in `dataset.source`,
+ *   which is data (see walk());
  * - every string is free of `<` and `>`, `javascript:`, `url(` and `image://`;
  * - a `formatter` is a plain template string (`{b}: {c}`), never code;
  * - `{"$bind": path}` is a data slot wherever a value goes (validate again once
@@ -40,6 +41,9 @@ final class EchartOption
         'rich', 'extraCssText', 'link', 'sublink', 'target', 'subtarget', 'image', 'appendTo', 'appendToBody', 'renderMode',
         'className', 'graphic', 'toolbox', 'geo', 'map', 'html', 'constructor', 'prototype', '__proto__',
     ];
+
+    /** Refused even as a column name. */
+    private const PROTOTYPE_KEYS = ['__proto__', 'constructor', 'prototype'];
 
     private const MAX_DEPTH = 12;
 
@@ -91,7 +95,7 @@ final class EchartOption
 
                 continue;
             }
-            $v->walk($value, $at, 1, $key);
+            $v->walk($value, $at, 1, $key, $key === 'dataset' ? 'dataset' : null);
         }
 
         return $v->errors;
@@ -149,7 +153,15 @@ final class EchartOption
         }
     }
 
-    private function walk(mixed $value, string $path, int $depth, ?string $key): void
+    /**
+     * `$place` says where in `dataset` the value sits: 'dataset', 'source', 'row'
+     * or null. The keys of a row object, and of a keyed-columns object, are column
+     * names and skip DENIED (PROTOTYPE_KEYS stay refused); every value is still
+     * checked, and anything deeper is under the normal rules again, because
+     * ECharts reads a row's `label` or `tooltip` as an item option. The reasoning
+     * is in fancy-cms-ui's src/islands/echart-option.ts.
+     */
+    private function walk(mixed $value, string $path, int $depth, ?string $key, ?string $place = null): void
     {
         if (++$this->nodes > self::MAX_NODES) {
             if (end($this->errors) !== '$') {
@@ -191,8 +203,10 @@ final class EchartOption
             return;
         }
         if (self::isList($value) || $value === []) {
+            // `dataset` may be a list of datasets, and `source` a list of rows; a list inside either is neither.
+            $itemPlace = $place === 'source' ? 'row' : ($place === 'dataset' && $key === 'dataset' ? 'dataset' : null);
             foreach ($value as $i => $item) {
-                $this->walk($item, $path.'['.$i.']', $depth + 1, null);
+                $this->walk($item, $path.'['.$i.']', $depth + 1, null, $itemPlace);
             }
 
             return;
@@ -211,15 +225,17 @@ final class EchartOption
 
             return;
         }
+        $columns = $place === 'source' || $place === 'row';
         foreach ($object as $k => $v) {
             $k = (string) $k;
             $at = $path.'.'.$k;
-            if (in_array($k, self::DENIED, true)) {
+            if (in_array($k, $columns ? self::PROTOTYPE_KEYS : self::DENIED, true)) {
                 $this->errors[] = $at;
 
                 continue;
             }
-            $this->walk($v, $at, $depth + 1, $k);
+            // A column's name says nothing about its value, so `formatter` is no exception there.
+            $this->walk($v, $at, $depth + 1, $columns ? null : $k, $place === 'dataset' && $k === 'source' ? 'source' : null);
         }
     }
 }

@@ -15,6 +15,19 @@ upgrading.
 
 ## [Unreleased]
 
+Update `@particle-academy/fancy-cms-ui` together with this package: both check the
+same `echart` options, and must agree.
+
+### Fixed
+
+- **A column may have any name in an `echart`.** `EchartOption::errors()`, and so
+  `PageDoc::validate()`, refused an option when a row in `dataset.source` had a
+  column called `target`, `image`, `map`, `link`, `className` or another word the
+  option rules forbid. Column names in rows, and in keyed columns, are now data.
+  `__proto__`, `constructor` and `prototype` stay refused, every value is still
+  checked, and `series[].data` keeps the strict rules. **What to do:** nothing. If
+  you renamed columns to get around this, you can name them back.
+
 ## [0.12.1] - 2026-12-28
 
 ### Fixed

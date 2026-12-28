@@ -30,6 +30,12 @@ test('decoded as arrays it answers the same', function () {
     $this->assertSame(['$'], EchartOption::errors(json_decode('[1,2]', true)));
 });
 
+/** @param list<string> $errors */
+test('the shared case decoded as arrays', function (mixed $option, array $errors) {
+    $assoc = json_decode((string) json_encode($option), true, 512, JSON_THROW_ON_ERROR);
+    $this->assertSame($errors, EchartOption::errors($assoc));
+})->with(fn (): iterable => cases());
+
 test('a binding is refused once the option is resolved', function () {
     $option = json_decode('{"series":[{"type":"bar","data":{"$bind":"a"}}]}', false, 512, JSON_THROW_ON_ERROR);
     $this->assertSame([], EchartOption::errors($option));

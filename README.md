@@ -292,6 +292,12 @@ columns can be numbers, currency, percent or dates, which follow the page's
 each prop expects. That includes the bindings inside an `echart` option, whose
 `prop` is their place in it (`option.series.0.data`).
 
+An `echart` option is a safe subset of ECharts, checked by
+`EchartOption::errors($option)`: no code, markup, links or images, and only listed
+keys. Column names in `dataset.source` are data, so a column may be called
+`target` or `image`; its values are still checked. The renderer itself does not
+resolve or check the option. The browser does, before it draws.
+
 The **island catalogue** describes every component type a host renders, each
 with a JSON Schema for its props. Build it once at boot and use it everywhere:
 
