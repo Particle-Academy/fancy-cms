@@ -15,6 +15,8 @@ upgrading.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-27
+
 ### Added
 
 - **Table columns can show dates.** Give a column `"format": "date"` and, if you
