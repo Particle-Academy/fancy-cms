@@ -15,6 +15,15 @@ upgrading.
 
 ## [Unreleased]
 
+### Changed
+
+- **The `react-fancy:Chart` island accepts `null` for a missing value** in `data`,
+  `series` and `values`, and `valueLabels` for the words that go with it. The text
+  a page has before its script loads lists a missing point by its label alone, so
+  it is never read as 0. **What to do:** update `@particle-academy/fancy-cms-ui`
+  to 0.18.0 and `@particle-academy/react-fancy` to 6.36.0 together with this
+  release. Pages that use only numbers do not change.
+
 ## [0.11.0] - 2026-12-26
 
 ### Changed
