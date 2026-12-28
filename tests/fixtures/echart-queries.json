@@ -1,0 +1,428 @@
+{
+  "about": "Shared PHP/React parity spec for bindings inside an echart option: DataRequests::of() / queries() and dataRequests() / dataQueries() must return exactly these. Byte-identical in fancy-cms and fancy-cms-ui.",
+  "nodes": [
+    {
+      "id": "a1",
+      "type": "input",
+      "parent": null,
+      "order": "a1",
+      "props": {
+        "name": "period",
+        "kind": "select",
+        "label": "Period",
+        "options": [
+          "this_month",
+          "last_month"
+        ],
+        "default": "this_month"
+      },
+      "style": {
+        "base": {}
+      }
+    },
+    {
+      "id": "b1",
+      "type": "echart",
+      "parent": null,
+      "order": "b1",
+      "props": {
+        "title": "Forecast",
+        "summary": "Forecast against target",
+        "option": {
+          "dataset": {
+            "source": {
+              "$bind": "forecast.rows",
+              "$params": {
+                "period": {
+                  "$input": "period"
+                }
+              },
+              "$scope": {
+                "team": "a"
+              }
+            }
+          },
+          "xAxis": {
+            "type": "category",
+            "data": {
+              "$bind": "forecast.columns.month"
+            }
+          },
+          "series": [
+            {
+              "type": "bar",
+              "data": {
+                "$bind": "forecast.columns.amount"
+              }
+            },
+            {
+              "type": "line",
+              "data": [
+                1,
+                {
+                  "$bind": "targets.total",
+                  "$params": {
+                    "year": 2026
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "style": {
+        "base": {}
+      }
+    },
+    {
+      "id": "b2",
+      "type": "echart",
+      "parent": null,
+      "order": "b2",
+      "props": {
+        "title": "Whole",
+        "summary": "The whole option is bound",
+        "option": {
+          "$bind": "charts.sales"
+        }
+      },
+      "style": {
+        "base": {}
+      }
+    },
+    {
+      "id": "b3",
+      "type": "echart",
+      "parent": null,
+      "order": "b3",
+      "props": {
+        "title": "Order",
+        "summary": "Index keys first, and two places that read alike",
+        "option": {
+          "b": {
+            "$bind": "one.b"
+          },
+          "10": {
+            "$bind": "one.ten"
+          },
+          "9": {
+            "$bind": "one.nine"
+          },
+          "x.y": {
+            "$bind": "two.dotted"
+          },
+          "x": {
+            "y": {
+              "$bind": "one.nested"
+            }
+          }
+        }
+      },
+      "style": {
+        "base": {}
+      }
+    },
+    {
+      "id": "c1",
+      "type": "chart",
+      "parent": null,
+      "order": "c1",
+      "props": {
+        "title": "Not an echart",
+        "option": {
+          "data": {
+            "$bind": "never.listed"
+          }
+        },
+        "data": {
+          "$bind": "plain.rows"
+        }
+      },
+      "style": {
+        "base": {}
+      }
+    },
+    {
+      "id": "d1",
+      "type": "stack",
+      "parent": null,
+      "order": "d1",
+      "props": {},
+      "style": {
+        "base": {}
+      },
+      "repeat": {
+        "each": {
+          "$bind": "teams.rows"
+        },
+        "as": "team"
+      }
+    },
+    {
+      "id": "d2",
+      "type": "echart",
+      "parent": "d1",
+      "order": "d2",
+      "props": {
+        "title": "Per team",
+        "summary": "Reads the row and one query",
+        "option": {
+          "series": [
+            {
+              "type": "bar",
+              "data": {
+                "$bind": "team.values"
+              }
+            },
+            {
+              "type": "line",
+              "data": {
+                "$bind": "average.values"
+              }
+            }
+          ]
+        }
+      },
+      "style": {
+        "base": {}
+      }
+    }
+  ],
+  "requests": [
+    {
+      "node": "b1",
+      "prop": "option.dataset.source",
+      "path": "forecast.rows",
+      "params": {
+        "period": {
+          "$input": "period"
+        }
+      },
+      "scope": {
+        "team": "a"
+      },
+      "expects": null
+    },
+    {
+      "node": "b1",
+      "prop": "option.xAxis.data",
+      "path": "forecast.columns.month",
+      "expects": null
+    },
+    {
+      "node": "b1",
+      "prop": "option.series.0.data",
+      "path": "forecast.columns.amount",
+      "expects": null
+    },
+    {
+      "node": "b1",
+      "prop": "option.series.1.data.1",
+      "path": "targets.total",
+      "params": {
+        "year": 2026
+      },
+      "expects": null
+    },
+    {
+      "node": "b3",
+      "prop": "option.9",
+      "path": "one.nine",
+      "expects": null
+    },
+    {
+      "node": "b3",
+      "prop": "option.10",
+      "path": "one.ten",
+      "expects": null
+    },
+    {
+      "node": "b3",
+      "prop": "option.b",
+      "path": "one.b",
+      "expects": null
+    },
+    {
+      "node": "b3",
+      "prop": "option.x.y",
+      "path": "two.dotted",
+      "expects": null
+    },
+    {
+      "node": "b3",
+      "prop": "option.x.y",
+      "path": "one.nested",
+      "expects": null
+    },
+    {
+      "node": "d2",
+      "prop": "option.series.0.data",
+      "path": "team.values",
+      "expects": null
+    },
+    {
+      "node": "d2",
+      "prop": "option.series.1.data",
+      "path": "average.values",
+      "expects": null
+    }
+  ],
+  "queries": [
+    {
+      "key": "forecast",
+      "stream": "forecast",
+      "alias": null,
+      "params": {
+        "period": "last_month"
+      },
+      "scope": {
+        "team": "a"
+      },
+      "inputs": [
+        "period"
+      ],
+      "bindings": [
+        {
+          "node": "b1",
+          "prop": "option.dataset.source",
+          "path": "forecast.rows"
+        },
+        {
+          "node": "b1",
+          "prop": "option.xAxis.data",
+          "path": "forecast.columns.month"
+        },
+        {
+          "node": "b1",
+          "prop": "option.series.0.data",
+          "path": "forecast.columns.amount"
+        }
+      ]
+    },
+    {
+      "key": "targets",
+      "stream": "targets",
+      "alias": null,
+      "params": {
+        "year": 2026
+      },
+      "scope": {},
+      "inputs": [],
+      "bindings": [
+        {
+          "node": "b1",
+          "prop": "option.series.1.data.1",
+          "path": "targets.total"
+        }
+      ]
+    },
+    {
+      "key": "charts",
+      "stream": "charts",
+      "alias": null,
+      "params": {},
+      "scope": {},
+      "inputs": [],
+      "bindings": [
+        {
+          "node": "b2",
+          "prop": "option",
+          "path": "charts.sales"
+        }
+      ]
+    },
+    {
+      "key": "one",
+      "stream": "one",
+      "alias": null,
+      "params": {},
+      "scope": {},
+      "inputs": [],
+      "bindings": [
+        {
+          "node": "b3",
+          "prop": "option.9",
+          "path": "one.nine"
+        },
+        {
+          "node": "b3",
+          "prop": "option.10",
+          "path": "one.ten"
+        },
+        {
+          "node": "b3",
+          "prop": "option.b",
+          "path": "one.b"
+        },
+        {
+          "node": "b3",
+          "prop": "option.x.y",
+          "path": "one.nested"
+        }
+      ]
+    },
+    {
+      "key": "two",
+      "stream": "two",
+      "alias": null,
+      "params": {},
+      "scope": {},
+      "inputs": [],
+      "bindings": [
+        {
+          "node": "b3",
+          "prop": "option.x.y",
+          "path": "two.dotted"
+        }
+      ]
+    },
+    {
+      "key": "plain",
+      "stream": "plain",
+      "alias": null,
+      "params": {},
+      "scope": {},
+      "inputs": [],
+      "bindings": [
+        {
+          "node": "c1",
+          "prop": "data",
+          "path": "plain.rows"
+        }
+      ]
+    },
+    {
+      "key": "teams",
+      "stream": "teams",
+      "alias": null,
+      "params": {},
+      "scope": {},
+      "inputs": [],
+      "bindings": [
+        {
+          "node": "d1",
+          "prop": "repeat.each",
+          "path": "teams.rows"
+        }
+      ]
+    },
+    {
+      "key": "average",
+      "stream": "average",
+      "alias": null,
+      "params": {},
+      "scope": {},
+      "inputs": [],
+      "bindings": [
+        {
+          "node": "d2",
+          "prop": "option.series.1.data",
+          "path": "average.values"
+        }
+      ]
+    }
+  ],
+  "inputs": {
+    "period": "last_month"
+  }
+}

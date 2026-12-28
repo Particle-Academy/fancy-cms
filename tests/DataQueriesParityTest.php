@@ -52,6 +52,19 @@ test('a data request carries the bindings params and scope as written', function
     $this->assertSame(json_encode(fixture()->request), json_encode($request));
 });
 
+test('lists the bindings inside an echart option, at any depth', function (bool $assoc) {
+    $nested = json_decode((string) file_get_contents(__DIR__.'/fixtures/echart-queries.json'), false, 512, JSON_THROW_ON_ERROR);
+    $nodes = [];
+    foreach ($nested->nodes as $node) {
+        $nodes[$node->id] = $node;
+    }
+    $page = ['id' => 'q', 'seq' => 0, 'meta' => ['title' => 'Q', 'slug' => '/', 'scrollMode' => 'smooth'], 'theme' => ['name' => 'default'], 'breakpoints' => ['base'], 'nodes' => $nodes];
+    $page = $assoc ? plain($page) : PageJson::decodeDocument((string) json_encode($page, JSON_THROW_ON_ERROR));
+    $inOption = array_values(array_filter(DataRequests::of($page), static fn (array $r): bool => str_starts_with($r['prop'], 'option.')));
+    $this->assertSame(plain($nested->requests), plain($inOption));
+    $this->assertSame(plain($nested->queries), plain(DataRequests::queries($page, (array) $nested->inputs)));
+})->with(['decoded as objects' => false, 'decoded as arrays' => true]);
+
 test('an aliased path renders from the result under its key', function () {
     $doc = PageJson::decodeDocument((string) json_encode([
         'id' => 'a', 'seq' => 0, 'meta' => ['title' => 'A', 'slug' => '/', 'scrollMode' => 'smooth'], 'theme' => ['name' => 'default'], 'breakpoints' => ['base'],

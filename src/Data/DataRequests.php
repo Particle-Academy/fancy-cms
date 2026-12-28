@@ -49,9 +49,11 @@ final class DataRequests
             $props = $props instanceof stdClass ? (array) $props : $props;
             if (is_array($props) && ($props === [] || ! array_is_list($props))) {
                 foreach (JsValue::entries($props) as $key => $value) {
-                    $request = self::request($id, $type, (string) $key, $value, $catalogue);
-                    if ($request !== null) {
-                        $out[] = $request;
+                    foreach (self::bindingsIn($type, (string) $key, $value) as [$at, $bound]) {
+                        $request = self::request($id, $type, $at, $bound, $catalogue);
+                        if ($request !== null) {
+                            $out[] = $request;
+                        }
                     }
                 }
             }
@@ -64,6 +66,40 @@ final class DataRequests
         }
 
         return $out;
+    }
+
+    /**
+     * The bindings a prop holds, each with its place. A prop is bound as a
+     * whole, except an `echart` node's `option`: it takes a binding wherever
+     * data goes, and the browser resolves it at any depth. Nothing else is
+     * searched, because nothing else would be resolved.
+     *
+     * @return iterable<array{string,mixed}>
+     */
+    private static function bindingsIn(?string $type, string $prop, mixed $value): iterable
+    {
+        if ($type !== 'echart' || $prop !== 'option') {
+            yield [$prop, $value];
+
+            return;
+        }
+        // Reading order without recursion: an option has no depth limit until it is validated.
+        $stack = [[$prop, $value]];
+        while ($stack !== []) {
+            [$at, $v] = array_pop($stack);
+            $map = $v instanceof stdClass ? (array) $v : $v;
+            if (! is_array($map)) {
+                continue;
+            }
+            if (is_string($map['$bind'] ?? null)) {
+                yield [$at, $v];
+
+                continue;
+            }
+            foreach (array_reverse(JsValue::entries($map), true) as $key => $child) {
+                $stack[] = [$at.'.'.$key, $child];
+            }
+        }
     }
 
     /** The literal (non-binding) schema the catalogue declares for `$type`'s `$prop`. */

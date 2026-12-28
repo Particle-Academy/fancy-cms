@@ -289,7 +289,8 @@ lazily loaded canvas); missing or malformed data renders an empty state. Table
 columns can be numbers, currency, percent or dates, which follow the page's
 `meta.locale`.
 `DataRequests::of($doc)` lists every bound path a page reads, with the shape
-each prop expects.
+each prop expects. That includes the bindings inside an `echart` option, whose
+`prop` is their place in it (`option.series.0.data`).
 
 The **island catalogue** describes every component type a host renders, each
 with a JSON Schema for its props. Build it once at boot and use it everywhere:
