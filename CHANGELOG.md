@@ -15,6 +15,8 @@ upgrading.
 
 ## [Unreleased]
 
+## [0.12.2] - 2026-12-28
+
 Update `@particle-academy/fancy-cms-ui` together with this package: both check the
 same `echart` options, and must agree.
 
