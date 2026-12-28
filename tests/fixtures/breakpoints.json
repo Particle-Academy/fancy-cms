@@ -1,0 +1,180 @@
+{
+ "about": "Shared PHP/React parity spec for the breakpoints option. Byte-identical in fancy-cms and fancy-cms-ui. rules is the stylesheet after the shared blocks; viewport is what both packages printed before the option existed.",
+ "containerCss": "/* fancy-cms page container */\n\n[data-cms-page] {\n  container-name: cms-page;\n  container-type: inline-size;\n  width: 100%;\n}",
+ "doc": {
+  "id": "panel",
+  "seq": 0,
+  "meta": {
+   "title": "Panel",
+   "slug": "/",
+   "scrollMode": "smooth"
+  },
+  "theme": {
+   "name": "default",
+   "color": {
+    "primary": "#0f766e"
+   }
+  },
+  "breakpoints": [
+   "base",
+   "md",
+   "lg"
+  ],
+  "nodes": {
+   "head": {
+    "id": "head",
+    "type": "section",
+    "parent": null,
+    "order": "a",
+    "props": {
+     "as": "header"
+    },
+    "style": {
+     "base": {
+      "sticky": true,
+      "paddingX": {
+       "value": 20,
+       "unit": "px"
+      }
+     },
+     "md": {
+      "paddingX": {
+       "value": 32,
+       "unit": "px"
+      }
+     }
+    }
+   },
+   "title": {
+    "id": "title",
+    "type": "heading",
+    "parent": "head",
+    "order": "a",
+    "props": {
+     "level": 1,
+     "content": "Weather & climate"
+    },
+    "style": {
+     "base": {
+      "fontSize": {
+       "value": 40,
+       "unit": "px"
+      }
+     },
+     "md": {
+      "fontSize": {
+       "value": 48,
+       "unit": "px"
+      }
+     },
+     "lg": {
+      "fontSize": {
+       "value": 56,
+       "unit": "px"
+      }
+     }
+    }
+   },
+   "cards": {
+    "id": "cards",
+    "type": "grid",
+    "parent": null,
+    "order": "b",
+    "props": {},
+    "style": {
+     "base": {
+      "columns": 1,
+      "gap": {
+       "value": 16,
+       "unit": "px"
+      }
+     },
+     "md": {
+      "columns": 2
+     },
+     "lg": {
+      "columns": 3
+     }
+    },
+    "layout": "grid"
+   },
+   "k": {
+    "id": "k",
+    "type": "kpi",
+    "parent": "cards",
+    "order": "a",
+    "props": {
+     "label": "Orders",
+     "value": 12
+    },
+    "style": {
+     "base": {},
+     "lg": {
+      "hidden": true
+     }
+    }
+   },
+   "pic": {
+    "id": "pic",
+    "type": "image",
+    "parent": "cards",
+    "order": "b",
+    "props": {
+     "src": "/hero.webp",
+     "alt": "A hill",
+     "loading": "eager"
+    },
+    "style": {
+     "base": {}
+    }
+   },
+   "free": {
+    "id": "free",
+    "type": "frame",
+    "parent": null,
+    "order": "c",
+    "props": {},
+    "style": {
+     "base": {}
+    },
+    "layout": "free"
+   },
+   "pin": {
+    "id": "pin",
+    "type": "text",
+    "parent": "free",
+    "order": "a",
+    "props": {
+     "content": "Pinned"
+    },
+    "style": {
+     "base": {}
+    },
+    "constraints": {
+     "base": {
+      "width": "hug",
+      "height": "hug",
+      "left": {
+       "value": 0,
+       "unit": "px"
+      }
+     },
+     "md": {
+      "left": {
+       "value": 40,
+       "unit": "px"
+      }
+     }
+    }
+   }
+  }
+ },
+ "viewport": {
+  "rules": ":root {\n  --cms-color-primary: #0f766e;\n}\n\n[data-cms=\"cards\"] {\n  display: grid;\n  gap: 16px;\n  grid-template-columns: repeat(1, 1fr);\n}\n\n@media (min-width: 768px) {\n  [data-cms=\"cards\"] {\n    grid-template-columns: repeat(2, 1fr);\n  }\n}\n\n@media (min-width: 1024px) {\n  [data-cms=\"cards\"] {\n    grid-template-columns: repeat(3, 1fr);\n  }\n}\n\n[data-cms=\"free\"] {\n  position: relative;\n}\n\n[data-cms=\"head\"] {\n  padding-left: 20px;\n  padding-right: 20px;\n  position: sticky;\n  top: 0;\n}\n\n@media (min-width: 768px) {\n  [data-cms=\"head\"] {\n    padding-left: 32px;\n    padding-right: 32px;\n  }\n}\n\n@media (min-width: 1024px) {\n  [data-cms=\"k\"] {\n    display: none;\n  }\n}\n\n[data-cms=\"pin\"] {\n  height: auto;\n  left: 0px;\n  position: absolute;\n  width: auto;\n}\n\n@media (min-width: 768px) {\n  [data-cms=\"pin\"] {\n    left: 40px;\n    position: absolute;\n  }\n}\n\n[data-cms=\"title\"] {\n  font-size: 40px;\n}\n\n@media (min-width: 768px) {\n  [data-cms=\"title\"] {\n    font-size: 48px;\n  }\n}\n\n@media (min-width: 1024px) {\n  [data-cms=\"title\"] {\n    font-size: 56px;\n  }\n}\n",
+  "html": "<link rel=\"preload\" as=\"image\" href=\"/hero.webp\"/><header data-cms=\"head\"><h1 data-cms=\"title\">Weather &amp; climate</h1></header><div data-cms=\"cards\"><div data-cms=\"k\" data-cms-kpi=\"\"><p data-cms-kpi-label=\"\">Orders</p><p data-cms-kpi-value=\"\">12</p></div><div data-cms=\"pic\"><img src=\"/hero.webp\" alt=\"A hill\" loading=\"eager\"/></div></div><div data-cms=\"free\"><p data-cms=\"pin\">Pinned</p></div>"
+ },
+ "container": {
+  "rules": ":root {\n  --cms-color-primary: #0f766e;\n}\n\n[data-cms=\"cards\"] {\n  display: grid;\n  gap: 16px;\n  grid-template-columns: repeat(1, 1fr);\n}\n\n@container cms-page (min-width: 768px) {\n  [data-cms=\"cards\"] {\n    grid-template-columns: repeat(2, 1fr);\n  }\n}\n\n@container cms-page (min-width: 1024px) {\n  [data-cms=\"cards\"] {\n    grid-template-columns: repeat(3, 1fr);\n  }\n}\n\n[data-cms=\"free\"] {\n  position: relative;\n}\n\n[data-cms=\"head\"] {\n  padding-left: 20px;\n  padding-right: 20px;\n  position: sticky;\n  top: 0;\n}\n\n@container cms-page (min-width: 768px) {\n  [data-cms=\"head\"] {\n    padding-left: 32px;\n    padding-right: 32px;\n  }\n}\n\n@container cms-page (min-width: 1024px) {\n  [data-cms=\"k\"] {\n    display: none;\n  }\n}\n\n[data-cms=\"pin\"] {\n  height: auto;\n  left: 0px;\n  position: absolute;\n  width: auto;\n}\n\n@container cms-page (min-width: 768px) {\n  [data-cms=\"pin\"] {\n    left: 40px;\n    position: absolute;\n  }\n}\n\n[data-cms=\"title\"] {\n  font-size: 40px;\n}\n\n@container cms-page (min-width: 768px) {\n  [data-cms=\"title\"] {\n    font-size: 48px;\n  }\n}\n\n@container cms-page (min-width: 1024px) {\n  [data-cms=\"title\"] {\n    font-size: 56px;\n  }\n}\n",
+  "html": "<link rel=\"preload\" as=\"image\" href=\"/hero.webp\"/><div data-cms-page=\"\"><header data-cms=\"head\"><h1 data-cms=\"title\">Weather &amp; climate</h1></header><div data-cms=\"cards\"><div data-cms=\"k\" data-cms-kpi=\"\"><p data-cms-kpi-label=\"\">Orders</p><p data-cms-kpi-value=\"\">12</p></div><div data-cms=\"pic\"><img src=\"/hero.webp\" alt=\"A hill\" loading=\"eager\"/></div></div><div data-cms=\"free\"><p data-cms=\"pin\">Pinned</p></div></div>"
+ }
+}

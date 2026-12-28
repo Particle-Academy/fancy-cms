@@ -13,3 +13,5 @@ tests/fixtures/inputs.json text eol=lf
 src/Render/Inputs.php text eol=lf
 tests/fixtures/data-queries.json text eol=lf
 tests/fixtures/page-style-variables.json text eol=lf
+tests/fixtures/date-columns.json text eol=lf
+tests/fixtures/breakpoints.json text eol=lf

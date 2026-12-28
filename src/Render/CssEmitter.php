@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace FancyCms\Render;
 
 use FancyCms\Document\Ordering;
+use InvalidArgumentException;
 use stdClass;
 
 /** Pure PHP twin of fancy-cms-ui/src/render/css.ts; canonical parity is the gate. */
@@ -44,14 +45,30 @@ final class CssEmitter
         ":where([data-cms] > hr) {\n  border: none;\n  border-top: 1px solid var(--cms-page_rule, #e2e8f0);\n  margin: 0;\n}\n\n".
         ":where([data-cms] > pre) {\n  background: var(--cms-page_code-bg, #0b1220);\n  border-radius: 10px;\n  color: var(--cms-page_code-text, #e2e8f0);\n  font-family: ui-monospace, monospace;\n  font-size: 13px;\n  margin: 0;\n  overflow-x: auto;\n  padding: 12px 14px;\n}";
 
+    /**
+     * The element around a page in container mode. A size container takes no
+     * width from its content, so `width` keeps it open where its parent would
+     * shrink it. Mirrors PAGE_CONTAINER_CSS in fancy-cms-ui.
+     */
+    public const PAGE_CONTAINER_CSS = "/* fancy-cms page container */\n\n".
+        "[data-cms-page] {\n  container-name: cms-page;\n  container-type: inline-size;\n  width: 100%;\n}";
+
     private const BREAKPOINTS = ['base' => 0, 'md' => 768, 'lg' => 1024];
 
     private const ALIGN = ['start' => 'flex-start', 'center' => 'center', 'end' => 'flex-end', 'stretch' => 'stretch'];
 
     private const JUSTIFY = ['start' => 'flex-start', 'center' => 'center', 'end' => 'flex-end', 'between' => 'space-between', 'around' => 'space-around'];
 
-    public static function emit(array $doc, ?callable $fontResolver = null, string $fontDisplay = 'swap'): string
+    /**
+     * The full stylesheet for a document.
+     *
+     * @param  string  $breakpoints  what `md` and `lg` measure: `viewport` (the window) or `container` (the page's
+     *                               own width, for a page in a panel). The host's choice, never stored in the document;
+     *                               give {@see PageRenderer::render()} the same value.
+     */
+    public static function emit(array $doc, ?callable $fontResolver = null, string $fontDisplay = 'swap', string $breakpoints = 'viewport'): string
     {
+        $container = self::followsContainer($breakpoints);
         if (! is_array($doc['nodes'] ?? null)) {
             return '';
         }
@@ -97,7 +114,7 @@ final class CssEmitter
                 );
                 $inner = self::serializeRule($selector, $decls, '  ');
                 if ($inner !== '') {
-                    $blocks[] = '@media (min-width: '.self::BREAKPOINTS[$bp]."px) {\n".$inner."\n}";
+                    $blocks[] = ($container ? '@container cms-page' : '@media').' (min-width: '.self::BREAKPOINTS[$bp]."px) {\n".$inner."\n}";
                 }
             }
         }
@@ -115,6 +132,11 @@ final class CssEmitter
             }
         }
 
+        $nowrap = false;
+        foreach ($doc['nodes'] ?? [] as $node) {
+            $nowrap = $nowrap || Infographics::mayNotWrap($node);
+        }
+
         // The same for page inputs.
         $inputs = false;
         foreach ($doc['nodes'] ?? [] as $node) {
@@ -124,7 +146,21 @@ final class CssEmitter
             }
         }
 
-        return implode("\n\n", [self::BASE_CSS, ...($infographics ? [Infographics::CSS] : []), ...($inputs ? [Inputs::CSS] : []), ...$blocks])."\n";
+        return implode("\n\n", [self::BASE_CSS, ...($container ? [self::PAGE_CONTAINER_CSS] : []), ...($infographics ? [Infographics::CSS] : []), ...($nowrap ? [Infographics::NOWRAP_CSS] : []), ...($inputs ? [Inputs::CSS] : []), ...$blocks])."\n";
+    }
+
+    /**
+     * The host's option, checked: a typo must not silently render the other mode.
+     *
+     * @internal
+     */
+    public static function followsContainer(string $breakpoints): bool
+    {
+        return match ($breakpoints) {
+            'viewport' => false,
+            'container' => true,
+            default => throw new InvalidArgumentException('[fancy-cms] breakpoints must be "viewport" or "container".'),
+        };
     }
 
     private static function selectorFor(string $id): string

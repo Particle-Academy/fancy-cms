@@ -7,13 +7,15 @@ declare(strict_types=1);
  * autoload required — it requires CssEmitter directly so it runs anywhere PHP
  * is available.
  *
- * Usage: php bin/emit-css.php <doc.json>
+ * Usage: php bin/emit-css.php <doc.json> [viewport|container]
  * Or --fonts-stdin accepts {doc, assets, fontDisplay} for offline parity cases.
  */
 
 require __DIR__.'/../src/Render/CssEmitter.php';
 require __DIR__.'/../src/Render/JsValue.php';
 require __DIR__.'/../src/Render/Infographics.php';
+require __DIR__.'/../src/Render/NumberFormat.php';
+require __DIR__.'/../src/Render/DateFormat.php';
 require __DIR__.'/../src/Render/Inputs.php';
 require __DIR__.'/../src/Data/PageInputs.php';
 require __DIR__.'/../src/Render/FontAssets.php';
@@ -42,7 +44,7 @@ if ($path === '--fonts-stdin') {
     }
 }
 if ($path === null || ! is_file($path)) {
-    fwrite(STDERR, "usage: php bin/emit-css.php <doc.json>\n");
+    fwrite(STDERR, "usage: php bin/emit-css.php <doc.json> [viewport|container]\n");
     exit(2);
 }
 
@@ -54,7 +56,7 @@ try {
 }
 
 try {
-    echo CssEmitter::emit($doc);
+    echo CssEmitter::emit($doc, breakpoints: $argv[2] ?? 'viewport');
 } catch (FontResolutionException $e) {
     // A structured font needs a host resolver, which this CLI has none of.
     fwrite(STDERR, $e->reason."\n");

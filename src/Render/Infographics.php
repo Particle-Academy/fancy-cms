@@ -285,9 +285,43 @@ final class Infographics
 }
 CSS;
 
+    /**
+     * Emitted after the block above, only on a page with a table that may use
+     * it (mayNotWrap). Paper cannot scroll sideways, so in print the text
+     * wraps. Mirrors NOWRAP_CSS in fancy-cms-ui.
+     */
+    public const NOWRAP_CSS = <<<'CSS'
+/* fancy-cms table cells on one line */
+
+:where([data-cms-nowrap]) {
+  white-space: nowrap;
+}
+
+@media print {
+  :where([data-cms-nowrap]) {
+    white-space: normal;
+  }
+}
+CSS;
+
     public static function isType(mixed $type): bool
     {
         return is_string($type) && in_array($type, self::TYPES, true);
+    }
+
+    /**
+     * Whether a node's page needs NOWRAP_CSS. The emitter has no data, so a
+     * table whose columns come from host data counts as needing it.
+     */
+    public static function mayNotWrap(mixed $node): bool
+    {
+        if (! self::isRecord($node) || self::own($node, 'type') !== 'table') {
+            return false;
+        }
+        $props = self::own($node, 'props');
+        $columns = self::isRecord($props) ? self::own($props, 'columns') : null;
+
+        return (self::isRecord($columns) && is_string(self::own($columns, '$bind'))) || in_array(true, array_column(self::columns($columns), 'nowrap'), true);
     }
 
     /**
@@ -307,13 +341,13 @@ CSS;
         };
     }
 
-    /** The inner HTML of a node, from its resolved props. */
-    public static function inner(string $type, array $props): string
+    /** The inner HTML of a node, from its resolved props and the page's stored `meta.locale` (dates only). */
+    public static function inner(string $type, array $props, mixed $locale = null): string
     {
         return match ($type) {
             'chart' => self::chart($props),
             'kpi' => self::kpi($props),
-            'table' => self::table($props),
+            'table' => self::table($props, DateFormat::locale($locale)),
             default => self::leaderboard($props),
         };
     }
@@ -425,7 +459,7 @@ CSS;
 
     // ── table ─────────────────────────────────────────────────────────────────
 
-    private static function table(array $props): string
+    private static function table(array $props, string $locale): string
     {
         $columns = self::columns($props['columns'] ?? null);
         $rows = self::isList($props['rows'] ?? null) ? array_values(array_filter($props['rows'], self::isRecord(...))) : [];
@@ -437,16 +471,20 @@ CSS;
         $key = self::isRecord($s) ? self::own($s, 'key') : null;
         if (is_string($key) && in_array($key, array_column($columns, 'key'), true)) {
             $sort = ['key' => $key, 'dir' => self::own($s, 'dir') === 'desc' ? 'desc' : 'asc'];
+            $asDate = false;
+            foreach ($columns as $col) {
+                $asDate = $asDate || ($col['key'] === $key && $col['date'] !== null);
+            }
             $decorated = [];
             foreach ($rows as $index => $row) {
-                $decorated[] = ['row' => $row, 'index' => $index, 'v' => self::sortValue(self::own($row, $key))];
+                $decorated[] = ['row' => $row, 'index' => $index, 'v' => self::sortValue(self::own($row, $key), $asDate)];
             }
             usort($decorated, static function (array $a, array $b) use ($sort): int {
                 if ($a['v'][0] !== $b['v'][0]) {
                     return $a['v'][0] <=> $b['v'][0];
                 }
                 $c = match ($a['v'][0]) {
-                    0 => $a['v'][1] <=> $b['v'][1],
+                    -1, 0 => $a['v'][1] <=> $b['v'][1],
                     1 => Ordering::compare($a['v'][1], $b['v'][1]) <=> 0,
                     default => 0,
                 };
@@ -460,6 +498,8 @@ CSS;
         }
 
         $align = static fn (array $col): string => $col['align'] === 'start' ? '' : ' data-cms-align="'.$col['align'].'"';
+        // Body and totals cells; a header may still wrap.
+        $cell = static fn (array $col): string => $align($col).($col['nowrap'] ? ' data-cms-nowrap=""' : '');
         $caption = self::text($props['caption'] ?? null);
         $html = '<table>'.($caption !== '' ? '<caption>'.self::escape($caption).'</caption>' : '').'<thead><tr>';
         foreach ($columns as $col) {
@@ -472,7 +512,8 @@ CSS;
             foreach ($columns as $col) {
                 $v = self::own($row, $col['key']);
                 $n = $col['spec'] !== null ? NumberFormat::toNumber($v) : null;
-                $html .= '<td'.$align($col).'>'.self::escape($n !== null ? NumberFormat::format($n, $col['spec']) : self::cellText($v)).'</td>';
+                $date = $col['date'] !== null ? DateFormat::format($v, $col['date'], $locale) : null;
+                $html .= '<td'.$cell($col).'>'.self::escape($date ?? ($n !== null ? NumberFormat::format($n, $col['spec']) : self::cellText($v))).'</td>';
             }
             $html .= '</tr>';
         }
@@ -481,7 +522,7 @@ CSS;
             $label = self::text($props['totalsLabel'] ?? null);
             $html .= '<tfoot><tr>';
             foreach ($columns as $i => $col) {
-                $html .= '<td'.$align($col).'>'.self::escape(self::total($col, $rows, $i, $label !== '' ? $label : 'Total')).'</td>';
+                $html .= '<td'.$cell($col).'>'.self::escape(self::total($col, $rows, $i, $label !== '' ? $label : 'Total')).'</td>';
             }
             $html .= '</tr></tfoot>';
         }
@@ -523,7 +564,7 @@ CSS;
         return NumberFormat::format($value, $col['spec'] ?? $number);
     }
 
-    /** @return list<array{key:string,label:string,spec:?array,align:string,total:?string}> */
+    /** @return list<array{key:string,label:string,spec:?array,date:?string,align:string,total:?string,nowrap:bool}> */
     private static function columns(mixed $raw): array
     {
         if (! self::isList($raw)) {
@@ -541,22 +582,30 @@ CSS;
             $label = self::own($c, 'label');
             $format = self::own($c, 'format');
             $spec = is_string($format) && in_array($format, ['number', 'currency', 'percent'], true) ? NumberFormat::spec($format, self::own($c, 'currency'), self::own($c, 'decimals')) : null;
+            $date = $format === 'date' ? DateFormat::style(self::own($c, 'dateStyle')) : null;
+            $nowrap = self::own($c, 'nowrap');
             $total = self::own($c, 'total');
             $out[] = [
                 'key' => $key,
                 'label' => is_string($label) && $label !== '' ? $label : $key,
                 'spec' => $spec,
+                'date' => $date,
                 'align' => self::oneOf(self::own($c, 'align'), ['start', 'center', 'end'], $spec !== null ? 'end' : 'start'),
                 'total' => is_string($total) && in_array($total, self::TOTALS, true) ? $total : null,
+                'nowrap' => is_bool($nowrap) ? $nowrap : $date !== null,
             ];
         }
 
         return $out;
     }
 
-    /** @return array{0:int,1:float|string} rank (numbers, strings, anything else) and the value */
-    private static function sortValue(mixed $v): array
+    /** @return array{0:int,1:array|float|string} rank (dates in a date column, numbers, strings, anything else) and the value */
+    private static function sortValue(mixed $v, bool $asDate): array
     {
+        $instant = $asDate ? DateFormat::instant($v) : null;
+        if ($instant !== null) {
+            return [-1, $instant];
+        }
         $n = NumberFormat::toNumber($v);
         if ($n !== null) {
             return [0, $n];

@@ -30,6 +30,9 @@ final class PageDoc
             $s->string($doc['meta']['title'] ?? null, '$.meta.title', false);
             $s->string($doc['meta']['slug'] ?? null, '$.meta.slug', false);
             $s->enum($doc['meta']['scrollMode'] ?? null, ['smooth', 'snap'], '$.meta.scrollMode');
+            if (isset($doc['meta']['locale'])) {
+                $s->string($doc['meta']['locale'], '$.meta.locale', false);
+            }
             if (isset($doc['meta']['seo']) && $s->record($doc['meta']['seo'], '$.meta.seo')) {
                 foreach ($doc['meta']['seo'] as $k => $v) {
                     $s->string($v, '$.meta.seo.'.$k, false);

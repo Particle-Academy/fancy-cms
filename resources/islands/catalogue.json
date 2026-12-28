@@ -99,7 +99,9 @@
               "properties": {
                 "key": { "type": "string" },
                 "label": { "type": "string" },
-                "format": { "$ref": "#/$defs/format" },
+                "format": { "enum": ["number", "currency", "percent", "date"] },
+                "dateStyle": { "enum": ["short", "medium", "long"], "default": "medium" },
+                "nowrap": { "type": "boolean", "description": "one line; default true for dates" },
                 "currency": { "$ref": "#/$defs/currency" },
                 "decimals": { "$ref": "#/$defs/decimals" },
                 "align": { "enum": ["start", "center", "end"] },

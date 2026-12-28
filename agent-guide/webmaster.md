@@ -34,7 +34,7 @@ output. In particular:
 
 ## 1. The render route
 
-`PageRenderer::render(array $doc, array $data = [], ?callable $imageResolver = null, ?callable $fontResolver = null, string $fontDisplay = 'swap')`
+`PageRenderer::render(array $doc, array $data = [], ?callable $imageResolver = null, ?callable $fontResolver = null, string $fontDisplay = 'swap', ?IslandCatalogue $islands = null, array $inputs = [], string $breakpoints = 'viewport')`
 returns `['html' => string, 'css' => string]`. The HTML is the page body: eager
 image preload hints first, then each root node. The CSS is the fixed base
 stylesheet (`CssEmitter::BASE_CSS`), any `@font-face` blocks, theme tokens and

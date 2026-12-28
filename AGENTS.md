@@ -60,9 +60,79 @@ resolvers, pre-publish checks) and [fonts](agent-guide/fonts.md).
   `changesSince($revision)`, `toJson()` / `PageSession::fromJson()`.
 - `PageDoc::apply` / `PageOp` / `PageJson` — strict validation and the JSON wire
   codec at the storage boundary.
-- `PageRenderer::render($doc, $data, $imageResolver)` — HTML + CSS.
+- `PageRenderer::render($doc, $data, $imageResolver)` — HTML + CSS. Named
+  options: `fontResolver`, `fontDisplay`, `islands`, `inputs`, `breakpoints`.
 - `IslandCatalogue::builtin()->register(...)->merge(...)` — the component types a
   host renders.
+
+## Table columns: dates and one line
+
+A `table` column takes `"format": "date"`:
+
+```json
+{ "key": "due", "label": "Due", "format": "date", "dateStyle": "long" }
+```
+
+- **Values:** a calendar date (`2026-12-03`) or an ISO date-time
+  (`2026-12-03T10:15:00Z`; a space instead of `T` and a missing offset are fine).
+  The date printed is the one written in the value. It is never converted to a
+  time zone. Anything that is not a real date (`2026-02-30`, text, a number,
+  null) prints as it would in a column without a format.
+- **Language:** the page's `meta.locale`, for example `"de"` or `"es-MX"`. Built
+  in: en, es, de, ru, zh. A region uses its language; anything else is English.
+  It changes dates only: numbers keep their format. The words are fixed tables
+  in both packages, so the server and the browser always print the same bytes.
+
+| | `short` | `medium` (default) | `long` |
+| --- | --- | --- | --- |
+| en | 2026-12-03 | Dec 3, 2026 | December 3, 2026 |
+| es | 3/12/2026 | 3 dic 2026 | 3 de diciembre de 2026 |
+| de | 03.12.2026 | 3. Dez. 2026 | 3. Dezember 2026 |
+| ru | 03.12.2026 | 3 дек. 2026 г. | 3 декабря 2026 г. |
+| zh | 2026/12/3 | 2026年12月3日 | 2026年12月3日 |
+
+  English `short` is the ISO form, because 12/3/2026 is a different day in the
+  United States and in Britain.
+- **Sorting** on a date column goes by time, never by the printed text.
+  Date-times compare as instants, so two values with different offsets can stand
+  in another order than the days they print. A value without an offset counts as
+  UTC. Values that are not dates come last, in either direction.
+- **Totals:** `count` works. `sum`, `avg`, `min` and `max` stay blank for dates.
+- **One line:** `"nowrap": true` keeps a column's body and totals cells on one
+  line; the header may still wrap. Date columns do this by default, and
+  `"nowrap": false` turns it off. A table wider than its place scrolls sideways.
+  In print, where nothing scrolls, the text wraps.
+
+## A page in a panel: `breakpoints: 'container'`
+
+A page's `md` (768 px) and `lg` (1024 px) styles follow the window by default. In
+a side panel or a dialog that is the wrong width. Ask for the page's own width:
+
+```php
+$page = PageRenderer::render($doc, $data, breakpoints: 'container');
+```
+
+- It is a host option, not part of the document.
+- **Use the html and the css from the same call**, or give
+  `CssEmitter::emit($doc, breakpoints: 'container')` the same value. If React
+  hydrates the page, `<CmsPage breakpoints="container">` must match.
+- Any other value than `viewport` or `container` throws.
+- **The page gets one element around it**, `<div data-cms-page>`, a CSS size
+  container named `cms-page`. Your own `>` selectors, `gap` or grid that styled
+  the page's top-level sections now meet that element instead.
+- **Kit components on the page keep their own responsive rules**, which follow
+  the window.
+- **Content portaled out of the page** (a dialog, a menu) is not in the
+  container.
+- **`vw` and `vh` still measure the window.** A section 100vw wide is wider than
+  the panel; use `%` or `fill`.
+- **Sticky sections** stick as before, inside the panel or window that scrolls.
+- **`position: fixed`** (from your own classes or a component) follows the window
+  in current browsers. In a browser that gives size containers layout
+  containment, it is placed against the page's element. Do not rely on either:
+  put fixed things outside the page.
+- **Do not show one document in both modes in the same window.** Its rules
+  address nodes by id, so both sets would apply to both copies.
 
 ## Page-style variables
 

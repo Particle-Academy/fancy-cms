@@ -125,6 +125,10 @@ Use the brand colour from the brief as `primary`. Ink on surface must clear 4.5:
   `aspectRatio` (for example `"4 / 3"`) so it never stretches.
 - **Meta**: `set_meta` with a title under 60 characters and a description under
   155 characters, both from the brief's own words.
+  Set `locale` (`"de"`, `"es-MX"`) when the page is not in English: dates in
+  tables follow it.
+- **Dates in a table**: give the column `"format": "date"` and leave the values
+  as the data has them (`2026-12-03`). `dateStyle` is short, medium or long.
 
 ## When a person edits the page
 

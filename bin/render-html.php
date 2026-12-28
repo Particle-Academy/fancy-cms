@@ -14,6 +14,7 @@ require __DIR__.'/../src/Render/Infographics.php';
 require __DIR__.'/../src/Render/Inputs.php';
 require __DIR__.'/../src/Data/PageInputs.php';
 require __DIR__.'/../src/Render/NumberFormat.php';
+require __DIR__.'/../src/Render/DateFormat.php';
 require __DIR__.'/../src/Islands/IslandCatalogue.php';
 require __DIR__.'/../src/Document/Ordering.php';
 require __DIR__.'/../src/Document/Icons.php';
@@ -26,7 +27,7 @@ use FancyCms\Render\PageRenderer;
 
 $path = $argv[1] ?? null;
 if ($path === null || ! is_file($path)) {
-    fwrite(STDERR, "usage: php bin/render-html.php <doc.json> [host-assets.json] [data.json] [inputs.json]\n");
+    fwrite(STDERR, "usage: php bin/render-html.php <doc.json> [host-assets.json] [data.json] [inputs.json] [viewport|container]\n");
     exit(2);
 }
 try {
@@ -81,7 +82,7 @@ if (isset($argv[4])) {
     }
 }
 try {
-    echo PageRenderer::render($doc, $data, static fn (string $handle): mixed => $manifest[$handle] ?? null, inputs: $inputs)['html'];
+    echo PageRenderer::render($doc, $data, static fn (string $handle): mixed => $manifest[$handle] ?? null, inputs: $inputs, breakpoints: $argv[5] ?? 'viewport')['html'];
 } catch (FontResolutionException $e) {
     // A structured font needs a host resolver, which this CLI has none of.
     fwrite(STDERR, $e->reason."\n");

@@ -285,7 +285,9 @@ $out = PageRenderer::render($doc, ['metrics' => ['revenue' => 12345.6, 'change' 
 ```
 
 A chart renders as an accessible data table (the browser upgrades it to a
-lazily loaded canvas); missing or malformed data renders an empty state.
+lazily loaded canvas); missing or malformed data renders an empty state. Table
+columns can be numbers, currency, percent or dates, which follow the page's
+`meta.locale`.
 `DataRequests::of($doc)` lists every bound path a page reads, with the shape
 each prop expects.
 

@@ -24,17 +24,23 @@ final class PageRenderer
      * @param  array<string,mixed>  $doc
      * @param  array<string,mixed>  $data  data context for bindings (Phase 3)
      * @param  array<string,mixed>  $inputs  page input values by name, e.g. PageInputs::fromQuery($doc, $request->query(), $data); normalised before use
+     * @param  string  $breakpoints  what `md` and `lg` measure: `viewport` (the window) or `container` (the page's own width,
+     *                               for a page in a panel narrower than the window), which wraps the html in one element.
+     *                               The host's choice, never stored in the document.
      * @return array{html:string,css:string}
      */
-    public static function render(array $doc, array $data = [], ?callable $imageResolver = null, ?callable $fontResolver = null, string $fontDisplay = 'swap', ?IslandCatalogue $islands = null, array $inputs = []): array
+    public static function render(array $doc, array $data = [], ?callable $imageResolver = null, ?callable $fontResolver = null, string $fontDisplay = 'swap', ?IslandCatalogue $islands = null, array $inputs = [], string $breakpoints = 'viewport'): array
     {
-        $css = CssEmitter::emit($doc, $fontResolver, $fontDisplay);
+        $css = CssEmitter::emit($doc, $fontResolver, $fontDisplay, $breakpoints);
         $islands ??= IslandCatalogue::builtin();
         $html = '';
         $preloads = [];
         $decorativeSafe = Decorative::error(is_array($doc['nodes'] ?? null) ? $doc['nodes'] : []) === null;
         foreach (self::roots($doc) as $id) {
             $html .= self::renderNode($doc, $id, $data, $preloads, $decorativeSafe, $imageResolver, $islands, $inputs);
+        }
+        if (CssEmitter::followsContainer($breakpoints)) {
+            $html = '<div data-cms-page="">'.$html.'</div>';
         }
         $hints = '';
         foreach ($preloads as $hint) {
@@ -239,7 +245,7 @@ final class PageRenderer
             foreach ($props as $key => $value) {
                 $resolved[$key] = self::resolve($value, $data);
             }
-            $inner = Infographics::inner($type, $resolved);
+            $inner = Infographics::inner($type, $resolved, is_array($doc['meta'] ?? null) ? $doc['meta']['locale'] ?? null : null);
         } elseif ($type === 'input') {
             $resolved = [];
             foreach ($props as $key => $value) {
