@@ -64,6 +64,27 @@ resolvers, pre-publish checks) and [fonts](agent-guide/fonts.md).
   options: `fontResolver`, `fontDisplay`, `islands`, `inputs`, `breakpoints`.
 - `IslandCatalogue::builtin()->register(...)->merge(...)` — the component types a
   host renders.
+- `Charts\ChartImage::render($node, $data, $options)` — a `chart` or `echart`
+  node as a PNG, for an email. Needs `particle-academy/fine-print` 0.10 or newer.
+
+## Put a page's chart in an email
+
+```php
+$image = ChartImage::render($node, $data, ['theme' => $doc['theme'] ?? null, 'width' => 560]);
+```
+
+- Check `$image->drawn()`. When it is false there is no image: `reason` is one of
+  `ChartImageResult::REASONS` and `message` says what stopped it. Send the table.
+- **Send the numbers as a table even when there is an image.** Mail programs
+  block images.
+- Use `$image->alt` as the `alt`. It is null when the node has neither a title nor
+  a summary: write one yourself, never an empty `alt`.
+- Show the image at `$image->width` by `$image->height`. The PNG itself is
+  `density` times larger (2 by default).
+- Pass the page's `theme`, or the chart gets the default colours.
+- It draws lines, areas, bars, columns, pies, donuts and scatter plots. Text must
+  be Latin, Greek or Cyrillic. The README has the full tables of reasons, options
+  and limits.
 
 ## Table columns: dates and one line
 

@@ -386,6 +386,30 @@ CSS;
         return $html.'</tbody></table>';
     }
 
+    /**
+     * A chart node's numbers, or null when it shows its empty state: the PHP twin
+     * of chartModel() in fancy-cms-ui, for {@see \FancyCms\Charts\ChartImage}.
+     *
+     * @internal
+     *
+     * @return ?array{kind:string,categories:list<string>,series:list<array{name:string,values:list<?float>}>,spec:array{format:string,currency:string,decimals:?int}}
+     */
+    public static function chartData(array $props): ?array
+    {
+        $categories = self::categories($props['categories'] ?? null);
+        $series = self::series($props['series'] ?? null);
+        if ($categories === null || $series === null) {
+            return null;
+        }
+
+        return [
+            'kind' => self::oneOf($props['kind'] ?? null, self::KINDS, 'column'),
+            'categories' => $categories,
+            'series' => $series,
+            'spec' => NumberFormat::spec($props['format'] ?? null, $props['currency'] ?? null, $props['decimals'] ?? null),
+        ];
+    }
+
     /** @return list<string>|null */
     private static function categories(mixed $raw): ?array
     {

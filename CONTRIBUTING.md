@@ -20,6 +20,19 @@ fancy-cms-ui guide. Tests pin its SHA-256 and compare the sibling copy when
 present; CI also checks out the UI guide and compares the bytes. Change both
 copies and the pin together.
 
+## Chart images
+
+`src/Charts/` turns a node into a `ChartModel` (`ChartReader`), then draws it with
+fine-print's `Drawing` (`ChartPainter`). Three rules hold it together:
+
+- **Every option key is read, known to change nothing in a still image, or
+  refused by its path.** When `EchartOption` allows a new key, decide which of
+  the three it is; an unknown key is refused.
+- Whatever a page holds, `render()` returns an image or a reason. It throws only
+  for a wrong `$options`.
+- Defaults follow ECharts 6 (legend at the bottom, first category of a sideways
+  chart at the bottom). Recheck them when fancy-cms-ui moves to a new major.
+
 ## Parity checks
 
 ```sh

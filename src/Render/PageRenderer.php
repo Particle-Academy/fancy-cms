@@ -371,6 +371,12 @@ final class PageRenderer
         return $href;
     }
 
+    /** @internal a `$bind` read from the page's data, for {@see \FancyCms\Charts\ChartImage} */
+    public static function bound(mixed $value, array $data): mixed
+    {
+        return self::resolve($value, $data);
+    }
+
     private static function resolve(mixed $value, array $data): mixed
     {
         $binding = $value instanceof \stdClass ? (array) $value : $value;

@@ -373,6 +373,18 @@ final class CssEmitter
         return [];
     }
 
+    /**
+     * A theme's CSS variables, `--cms-<path>` => value, for {@see \FancyCms\Charts\ChartImage}.
+     *
+     * @internal
+     *
+     * @return array<string,mixed>
+     */
+    public static function themeVariables(mixed $theme): array
+    {
+        return self::themeDecls($theme, []);
+    }
+
     private static function themeDecls(mixed $theme, array $fonts): array
     {
         if (! is_array($theme) && ! (is_object($theme) && get_class($theme) === stdClass::class)) {

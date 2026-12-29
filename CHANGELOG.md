@@ -15,6 +15,27 @@ upgrading.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-29
+
+Nothing to do on upgrade, and nothing changes in a page's HTML or CSS.
+
+### Added
+
+- **`Charts\ChartImage`: a page's chart as a PNG image, for emails.**
+  `ChartImage::render($node, $data, $options)` draws a `chart` or `echart` node
+  in PHP and returns the image, its alternative text and its size. No browser,
+  no Node and no native library. It draws line, area, bar and column charts
+  (also stacked, sideways, and bars with lines), pies, donuts and scatter plots,
+  in the page's own chart colours. For anything else it returns no image and the
+  reason, so an app can send the table instead: it never leaves part of a chart
+  out. The size, density, points, text, drawing time and memory are limited, and
+  an app can change each limit. See "A chart as an image, for emails" in the
+  README. Asked for in
+  [#7](https://github.com/Particle-Academy/fancy-cms/issues/7).
+- **To use it, run `composer require particle-academy/fine-print`** (0.10 or
+  newer). It is optional: without it, `ChartImage` returns the reason
+  `missing_package` and everything else works as before.
+
 ## [0.12.2] - 2026-12-28
 
 Update `@particle-academy/fancy-cms-ui` together with this package: both check the

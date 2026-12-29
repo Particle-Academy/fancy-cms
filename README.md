@@ -314,6 +314,92 @@ new PageSession($doc, $islands->nodeTypes());         // documents may hold thos
 PageRenderer::render($doc, $data, islands: $islands); // registered types render as islands
 ```
 
+## A chart as an image, for emails
+
+An email runs no JavaScript, so `ChartImage` draws a `chart` or `echart` node as
+a PNG in PHP. It needs one more package:
+
+```bash
+composer require particle-academy/fine-print
+```
+
+```php
+use FancyCms\Charts\ChartImage;
+
+$image = ChartImage::render($node, $data, ['theme' => $doc['theme'] ?? null, 'width' => 560]);
+
+if ($image->drawn()) {
+    $image->png;                      // PNG bytes, 1120 pixels wide at the default density of 2
+    $image->alt;                      // "title. summary", or null when the node has neither
+    $image->width; $image->height;    // the size to show it at
+    $image->notes;                    // e.g. a value is missing, a label was shortened
+} else {
+    $image->reason;                   // e.g. "unsupported"; $image->message says what
+}
+```
+
+In a Laravel mail view, embed it and **always send the numbers as a table too**.
+Many mail programs block images until the reader allows them:
+
+```blade
+@if ($image->drawn())
+    <img src="{{ $message->embedData($image->png, 'chart.png', 'image/png') }}"
+         width="{{ $image->width }}" height="{{ $image->height }}" alt="{{ $image->alt }}">
+@endif
+{{-- the same numbers as a table --}}
+```
+
+**What it draws:** line, area, bar and column charts, also stacked, sideways,
+and bars with lines on one or two value axes; pies and donuts; scatter plots.
+Rows can come from `series[].data` or from `dataset.source` read by `encode`.
+The image matches the browser's chart in its values, axes, order and colours,
+not pixel for pixel.
+
+**What it does not draw** gives no image and a reason: funnels, gauges, radars,
+maps, heatmaps, candlesticks, more than one grid, and any option that would
+change the picture and is not supported. The message names the option.
+
+| Reason | Meaning |
+| --- | --- |
+| `missing_package` | fine-print 0.10 or newer is not installed |
+| `invalid` | the node is not a chart, or its option breaks a rule |
+| `empty` | there are no rows, or no values in them |
+| `unsupported` | the chart uses something the image cannot show |
+| `text` | the font cannot draw a character, or a text is too long |
+| `too_small` | the chart does not fit the size asked for |
+| `too_many_points`, `too_many_pixels`, `too_slow`, `too_much_memory` | a limit was reached |
+
+**Languages:** the bundled font has Latin, Greek and Cyrillic letters. A chart
+with Arabic, Hebrew, Myanmar, Devanagari, Chinese, Japanese, Korean or emoji in
+its text gives the reason `text`. Rupees are written as `INR`, because the font
+has no rupee sign.
+
+**Missing values** are gaps, never zeros. A pie or a stack with one missing says
+so under the chart. If bars do not start at zero, the image says where they do.
+
+| Option | Default | |
+| --- | --- | --- |
+| `width`, `height` | 640, the node's own | CSS pixels |
+| `density` | 2 | image pixels per CSS pixel |
+| `theme` | none | the page's `theme`, for its `--cms-chart-*` colours |
+| `colors` | from the theme | the series colours, instead of the theme's |
+| `background`, `color` | `#ffffff`, `#334155` | the paper and the text |
+| `title` | true | false when the title is already beside the image |
+| `fontSize` | 12 | the labels |
+| `labels` | English | the image's own sentences: `missing`, `incomplete`, `axisStart` |
+| `limits` | see below | an array; name only the ones you change |
+
+| Limit | Default |
+| --- | --- |
+| `points` | 5,000 values |
+| `text` | 2,000 bytes in one text |
+| `pixels` | 4,000,000 in the image (width x height x density x density) |
+| `seconds` | 5 |
+| `bytes` | 128 MB of memory |
+
+An unknown option, or one with a value it cannot take, throws
+`InvalidArgumentException`: that is a mistake in the code, not in the page.
+
 ## Parity checks
 
 The PHP and JavaScript reducers, CSS and HTML emitters are checked byte for

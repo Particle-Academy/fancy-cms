@@ -9,7 +9,11 @@
         "illuminate/support": "^13.0"
     },
     "require-dev": {
+        "particle-academy/fine-print": "^0.10",
         "pestphp/pest": "^5.0"
+    },
+    "suggest": {
+        "particle-academy/fine-print": "Draws a page's charts as PNG images, for emails (>=0.10 <2.0)"
     },
     "autoload": {
         "psr-4": {
